@@ -1,0 +1,71 @@
+{
+    "listen": {
+        "address": "127.0.0.1",
+        "port": 4528
+    },
+    "upstream": {
+        "file": "proxy.txt"
+    },
+    "probe": {
+        "interval": 30,
+        "timeout": 5,
+        "concurrency": 200,
+        "ping": {
+            "url": "https://google.com/generate_204",
+            "status": 204,
+            "max_fails": 10
+        },
+        "dead_state": {
+            "revive_interval_seconds": 15,
+            "remove_after_cycles": 5
+        }
+    },
+    "balancer": {
+        "algorithm": "tiered_p2c",
+        "metrics": {
+            "ewma_alpha": 0.1,
+            "load_penalty": 0.5
+        },
+        "tiered": {
+            "latency_exp": 2.0,
+            "success_rate_exp": 1.0,
+            "load_exp": 1.0,
+            "tier_boundaries": [
+                0.05,
+                0.2
+            ],
+            "tier_weights": [
+                70,
+                20,
+                10
+            ],
+            "max_conns_per_upstream": 0,
+            "dynamic": {
+                "enabled": true,
+                "min_latency_exp": 1.0,
+                "max_latency_exp": 4.0,
+                "adaptation_rate": 0.1,
+                "sampling_window": 256,
+                "percentile_method": "p90",
+                "auto_tiers": true,
+                "stability_threshold": 0.05,
+                "rebalance_interval": 10,
+                "explore_ratio": 0.02
+            }
+        }
+    },
+    "connection": {
+        "buffer_size": 65536,
+        "dial_timeout": 10,
+        "idle_timeout": 120
+    },
+    "retry": {
+        "attempts": 4,
+        "jitter_ms": 50
+    },
+    "tuning": {
+        "max_connections": 100000,
+        "enable_sharding": true,
+        "shard_per_cpu": true
+    }
+}
